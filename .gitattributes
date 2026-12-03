@@ -1,0 +1,8 @@
+# Arquivos binários: nunca converter quebras de linha
+*.pdf binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff2 binary

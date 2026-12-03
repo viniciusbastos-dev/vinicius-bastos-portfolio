@@ -1,0 +1,20 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  locale="pt"
+  title="Página não encontrada | Vinícius Bastos"
+  description="Esta página não existe ou mudou de endereço."
+  alternates={{ pt: "/404", en: "/404" }}
+>
+  <section class="measure pt-[clamp(3rem,12vh,8rem)]">
+    <h1 class="text-[clamp(2rem,5vw,3rem)]">Esta página não existe</h1>
+    <p class="mt-4 text-muted">
+      O endereço pode ter mudado. Volte para a <a class="link text-ink" href="/">página inicial</a>.
+    </p>
+    <p class="mt-8 text-muted" lang="en">
+      This page doesn't exist. Go to the <a class="link text-ink" href="/en">home page</a>.
+    </p>
+  </section>
+</Layout>

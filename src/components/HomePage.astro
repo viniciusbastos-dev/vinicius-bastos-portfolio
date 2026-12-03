@@ -1,0 +1,183 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import { localeMeta, locales, projectPath, useTranslations, type Locale } from "../i18n/ui";
+import { experience, profile } from "../data/profile";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const { htmlLang } = localeMeta[locale];
+
+const projects = (await getCollection("projects", ({ id }) => id.startsWith(`${locale}/`)))
+  .map((entry) => ({ ...entry, slug: entry.id.split("/")[1] }))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const monthYear = new Intl.DateTimeFormat(htmlLang, { month: "2-digit", year: "numeric" });
+const formatMonth = (value: string) => {
+  const [y, m] = value.split("-").map(Number);
+  return monthYear.format(new Date(Date.UTC(y, m - 1, 15)));
+};
+
+const site = Astro.site!;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": new URL("/#person", site).href,
+      name: profile.fullName,
+      alternateName: profile.name,
+      jobTitle: profile.jobTitle[locale],
+      email: `mailto:${profile.email}`,
+      url: site.href,
+      sameAs: [profile.github, profile.linkedin],
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: profile.locality,
+        addressRegion: profile.region,
+        addressCountry: profile.country,
+      },
+      knowsAbout: profile.knowsAbout,
+    },
+    {
+      "@type": "WebSite",
+      "@id": new URL("/#website", site).href,
+      url: site.href,
+      name: profile.name,
+      inLanguage: ["pt-BR", "en"],
+      publisher: { "@id": new URL("/#person", site).href },
+    },
+  ],
+};
+---
+
+<Layout
+  locale={locale}
+  title={t("home.title")}
+  description={t("home.description")}
+  alternates={{ pt: "/", en: "/en" }}
+  ogType="profile"
+  jsonLd={jsonLd}
+>
+  <noscript slot="head">
+    <style>
+      .t-stagger-line {
+        opacity: 1;
+        transform: none;
+        filter: none;
+      }
+    </style>
+  </noscript>
+
+  <section class="pt-[clamp(3rem,12vh,8rem)] pb-24" aria-labelledby="titulo">
+    <div class="t-stagger" id="hero">
+      <h1
+        id="titulo"
+        class="t-stagger-line t-stagger-line--1 max-w-[18ch] text-[clamp(2.1rem,6vw,4.5rem)] tracking-[-0.025em]"
+      >
+        {t("home.headline")}
+      </h1>
+      <p class="t-stagger-line t-stagger-line--2 measure mt-8 text-lg text-muted">
+        {t("home.intro")}
+      </p>
+      <p class="t-stagger-line t-stagger-line--3 measure mt-4 text-muted">
+        {t("home.location")} <span class="text-ink">{t("home.available")}</span>
+      </p>
+    </div>
+    <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2">
+      <li><a class="link font-medium" href={`mailto:${profile.email}`}>{profile.email}</a></li>
+      <li><a class="link" href={profile.linkedin}>LinkedIn</a></li>
+      <li><a class="link" href={profile.github}>GitHub</a></li>
+      <li><a class="link" href={profile.resume[locale]} type="application/pdf">{t("resume.short")}</a></li>
+    </ul>
+  </section>
+
+  <section id="projetos" class="py-16" aria-labelledby="projetos-titulo">
+    <div class="measure">
+      <h2 id="projetos-titulo" class="text-2xl">{t("projects.heading")}</h2>
+      <p class="mt-2 text-muted">{t("projects.intro")}</p>
+    </div>
+    <ul class="mt-10 border-t border-line">
+      {projects.map((project) => (
+        <li class="border-b border-line">
+          <a
+            href={projectPath(locale, project.slug)}
+            class="group grid gap-x-10 gap-y-1 py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline"
+          >
+            <span class="min-w-0">
+              <span class="block text-xl font-semibold group-hover:text-accent" translate="no">
+                {project.data.title}
+              </span>
+              <span class="measure mt-1 block text-muted">{project.data.summary}</span>
+            </span>
+            <span class="text-ink tabular-nums sm:text-right">{project.data.outcome}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="experiencia" class="py-16" aria-labelledby="experiencia-titulo">
+    <h2 id="experiencia-titulo" class="text-2xl">{t("experience.heading")}</h2>
+    <ol class="mt-10 space-y-12">
+      {experience.map((job) => (
+        <li class="grid gap-x-10 gap-y-2 sm:grid-cols-[11rem_minmax(0,1fr)]">
+          <p class="text-sm text-muted tabular-nums sm:pt-1">
+            <time datetime={job.start}>{formatMonth(job.start)}</time>
+            {" – "}
+            {job.end ? <time datetime={job.end}>{formatMonth(job.end)}</time> : t("experience.present")}
+          </p>
+          <div class="measure">
+            <h3 class="text-lg">
+              {job.role[locale]}, <span translate="no">{job.company}</span>
+            </h3>
+            <p class="mt-1 text-muted">{job.context[locale]}</p>
+            <ul class="mt-4 list-disc space-y-2 pl-5 marker:text-line">
+              {job.highlights[locale].map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="contato" class="py-16" aria-labelledby="contato-titulo">
+    <div class="measure">
+      <h2 id="contato-titulo" class="text-2xl">{t("contact.heading")}</h2>
+      <p class="mt-2 text-muted">{t("contact.text")}</p>
+      <p class="mt-6 text-[clamp(1.4rem,3.5vw,2.25rem)] font-semibold tracking-[-0.015em]">
+        <a class="link break-words" href={`mailto:${profile.email}`}>{profile.email}</a>
+      </p>
+      <ul class="mt-8 space-y-1 text-muted">
+        {locales.map((l) => (
+          <li>
+            <a
+              class="link"
+              href={profile.resume[l]}
+              type="application/pdf"
+              hreflang={localeMeta[l].htmlLang}
+              lang={localeMeta[l].htmlLang}
+            >
+              {t(l === "pt" ? "resume.pt" : "resume.en")}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // transitions.dev: Texts reveal. Mostra o bloco do hero uma vez, ao carregar.
+  const block = document.querySelector<HTMLElement>(".t-stagger");
+  if (block) {
+    block.classList.remove("is-hiding");
+    block.classList.remove("is-shown");
+    void block.offsetHeight;
+    block.classList.add("is-shown");
+  }
+</script>

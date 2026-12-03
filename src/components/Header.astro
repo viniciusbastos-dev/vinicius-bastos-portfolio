@@ -1,0 +1,37 @@
+---
+import { homePath, localeMeta, locales, useTranslations, type Locale } from "../i18n/ui";
+import { profile } from "../data/profile";
+
+interface Props {
+  locale: Locale;
+  alternates: Record<Locale, string>;
+}
+
+const { locale, alternates } = Astro.props;
+const t = useTranslations(locale);
+const home = homePath(locale);
+const anchor = (id: string) => (home === "/" ? `/#${id}` : `${home}#${id}`);
+const other = locales.find((l) => l !== locale)!;
+---
+
+<header class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 py-8">
+  <a href={home} class="font-semibold no-underline hover:text-accent">{profile.name}</a>
+  <nav aria-label={locale === "pt" ? "Principal" : "Main"}>
+    <ul class="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-muted">
+      <li><a class="hover:text-ink" href={anchor("projetos")}>{t("nav.projects")}</a></li>
+      <li><a class="hover:text-ink" href={anchor("experiencia")}>{t("nav.experience")}</a></li>
+      <li><a class="hover:text-ink" href={anchor("contato")}>{t("nav.contact")}</a></li>
+      <li>
+        <a
+          class="hover:text-ink"
+          href={alternates[other]}
+          hreflang={localeMeta[other].htmlLang}
+          lang={localeMeta[other].htmlLang}
+          aria-label={t("lang.switch")}
+        >
+          {t("lang.switchShort")}
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>

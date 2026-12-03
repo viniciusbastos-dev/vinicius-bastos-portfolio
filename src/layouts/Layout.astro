@@ -1,0 +1,79 @@
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { localeMeta, locales, useTranslations, type Locale } from "../i18n/ui";
+import { profile } from "../data/profile";
+
+interface Props {
+  locale: Locale;
+  /** Título completo da página (vai inteiro no <title>). */
+  title: string;
+  description: string;
+  /** Caminho desta página em cada idioma, para hreflang e para o seletor de idioma. */
+  alternates: Record<Locale, string>;
+  ogType?: "website" | "article" | "profile";
+  /** Dados estruturados (schema.org) específicos da página. */
+  jsonLd?: Record<string, unknown>;
+}
+
+const { locale, title, description, alternates, ogType = "website", jsonLd } = Astro.props;
+const t = useTranslations(locale);
+const site = Astro.site!;
+const canonical = new URL(alternates[locale], site).href;
+const { htmlLang, ogLocale } = localeMeta[locale];
+const otherLocales = locales.filter((l) => l !== locale);
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.fullName} />
+    <link rel="canonical" href={canonical} />
+
+    {locales.map((l) => (
+      <link rel="alternate" hreflang={localeMeta[l].htmlLang} href={new URL(alternates[l], site).href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={new URL(alternates.pt, site).href} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+    {otherLocales.map((l) => <meta property="og:locale:alternate" content={localeMeta[l].ogLocale} />)}
+    <meta name="twitter:card" content="summary" />
+
+    <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1420" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="google-site-verification" content="lLZmQ6GssblPpL7Ydr4RhSpmFVGVrtxy9HpNkN6j99s" />
+
+    <Font cssVariable="--font-bricolage" preload />
+
+    <slot name="head" />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a
+      href="#conteudo"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-paper focus:px-3 focus:py-2"
+    >
+      {t("nav.skip")}
+    </a>
+    <div class="mx-auto flex min-h-dvh max-w-[68rem] flex-col px-[clamp(1.25rem,5vw,3rem)]">
+      <Header locale={locale} alternates={alternates} />
+      <main id="conteudo" class="flex-1">
+        <slot />
+      </main>
+      <Footer locale={locale} />
+    </div>
+  </body>
+</html>

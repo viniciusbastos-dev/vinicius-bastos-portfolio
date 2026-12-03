@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# viniciusbastos.dev
 
-## Getting Started
+Portfólio de Vinícius Bastos, em português e inglês. Feito com [Astro](https://astro.build), Tailwind CSS e Markdown.
 
-First, run the development server:
+## Rodar
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+bun install
+bun run dev       # http://localhost:4321
+bun run build     # gera o site estático em dist/
+bun run preview   # serve o dist/ localmente
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Onde fica cada coisa
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| O quê | Arquivo |
+| --- | --- |
+| Projetos (um arquivo por idioma) | `src/content/projects/{pt,en}/<slug>.md` |
+| Experiência, contatos e dados pessoais | `src/data/profile.ts` |
+| Textos da interface | `src/i18n/ui.ts` |
+| Cores, tipografia, animação do hero | `src/styles/global.css` |
+| Tags de SEO, hreflang, Open Graph | `src/layouts/Layout.astro` |
+| Regras de design | `DESIGN.md` |
+| Currículos para download | `public/vinicius-bastos-curriculo.pdf` e `public/vinicius-bastos-resume.pdf` |
+| UTM dos links para os produtos | `src/lib/utm.ts` |
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Adicionar um projeto
 
-## Learn More
+1. Crie `src/content/projects/pt/<slug>.md` e `src/content/projects/en/<slug>.md` com o mesmo `<slug>`.
+2. Preencha o frontmatter (o schema está em `src/content.config.ts`). `order` define a posição na lista.
+3. As páginas `/projetos/<slug>` e `/en/projects/<slug>` e o sitemap são gerados no build.
 
-To learn more about Next.js, take a look at the following resources:
+## URLs
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- `/` e `/en`: página inicial
+- `/projetos/<slug>` e `/en/projects/<slug>`: estudo de caso
+- `/sitemap-index.xml` e `/robots.txt`
