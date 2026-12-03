@@ -3,6 +3,7 @@ import { Font } from "astro:assets";
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import SideRails from "../components/SideRails.astro";
 import { localeMeta, locales, useTranslations, type Locale } from "../i18n/ui";
 import { profile } from "../data/profile";
 
@@ -16,9 +17,11 @@ interface Props {
   ogType?: "website" | "article" | "profile";
   /** Dados estruturados (schema.org) específicos da página. */
   jsonLd?: Record<string, unknown>;
+  /** Cabeçalho com nome e menu. A home desliga, porque a coluna da esquerda já faz esse papel. */
+  header?: boolean;
 }
 
-const { locale, title, description, alternates, ogType = "website", jsonLd } = Astro.props;
+const { locale, title, description, alternates, ogType = "website", jsonLd, header = true } = Astro.props;
 const t = useTranslations(locale);
 const site = Astro.site!;
 const canonical = new URL(alternates[locale], site).href;
@@ -52,7 +55,9 @@ const otherLocales = locales.filter((l) => l !== locale);
 
     <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1420" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="google-site-verification" content="lLZmQ6GssblPpL7Ydr4RhSpmFVGVrtxy9HpNkN6j99s" />
 
@@ -69,11 +74,12 @@ const otherLocales = locales.filter((l) => l !== locale);
       {t("nav.skip")}
     </a>
     <div class="mx-auto flex min-h-dvh max-w-[68rem] flex-col px-[clamp(1.25rem,5vw,3rem)]">
-      <Header locale={locale} alternates={alternates} />
+      {header && <Header locale={locale} alternates={alternates} />}
       <main id="conteudo" class="flex-1">
         <slot />
       </main>
       <Footer locale={locale} />
     </div>
+    <SideRails />
   </body>
 </html>

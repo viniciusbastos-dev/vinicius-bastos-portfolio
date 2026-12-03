@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import { localeMeta, locales, projectPath, useTranslations, type Locale } from "../i18n/ui";
+import { localeMeta, locales, projectPath, ui, useTranslations, type Locale } from "../i18n/ui";
 import { experience, profile } from "../data/profile";
 
 interface Props {
@@ -53,6 +53,15 @@ const jsonLd = {
     },
   ],
 };
+
+const about = ui[locale]["home.about"];
+const other = locales.find((l) => l !== locale)!;
+const sections = [
+  { id: "sobre", label: t("nav.about") },
+  { id: "experiencia", label: t("nav.experience") },
+  { id: "projetos", label: t("nav.projects") },
+  { id: "contato", label: t("nav.contact") },
+];
 ---
 
 <Layout
@@ -62,6 +71,7 @@ const jsonLd = {
   alternates={{ pt: "/", en: "/en" }}
   ogType="profile"
   jsonLd={jsonLd}
+  header={false}
 >
   <noscript slot="head">
     <style>
@@ -73,111 +83,197 @@ const jsonLd = {
     </style>
   </noscript>
 
-  <section class="pt-[clamp(3rem,12vh,8rem)] pb-24" aria-labelledby="titulo">
-    <div class="t-stagger" id="hero">
-      <h1
-        id="titulo"
-        class="t-stagger-line t-stagger-line--1 max-w-[18ch] text-[clamp(2.1rem,6vw,4.5rem)] tracking-[-0.025em]"
-      >
-        {t("home.headline")}
-      </h1>
-      <p class="t-stagger-line t-stagger-line--2 measure mt-8 text-lg text-muted">
-        {t("home.intro")}
-      </p>
-      <p class="t-stagger-line t-stagger-line--3 measure mt-4 text-muted">
-        {t("home.location")} <span class="text-ink">{t("home.available")}</span>
-      </p>
-    </div>
-    <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2">
-      <li><a class="link font-medium" href={`mailto:${profile.email}`}>{profile.email}</a></li>
-      <li><a class="link" href={profile.linkedin}>LinkedIn</a></li>
-      <li><a class="link" href={profile.github}>GitHub</a></li>
-      <li><a class="link" href={profile.resume[locale]} type="application/pdf">{t("resume.short")}</a></li>
-    </ul>
-  </section>
+  <div class="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+    <!-- Coluna da esquerda: quem sou, fixa enquanto a direita rola (desktop). -->
+    <header
+      class="pt-[clamp(3rem,12vh,6rem)] lg:sticky lg:top-0 lg:flex lg:max-h-dvh lg:flex-col lg:justify-between lg:pb-16"
+    >
+      <div>
+        <div class="t-stagger">
+          <h1 class="t-stagger-line t-stagger-line--1 text-[clamp(2.5rem,5vw,3.4rem)] tracking-[-0.025em]">
+            {profile.name}
+          </h1>
+          <p class="t-stagger-line t-stagger-line--2 mt-3 text-xl font-medium">
+            {profile.jobTitle[locale]}
+          </p>
+          <p class="t-stagger-line t-stagger-line--3 mt-4 max-w-[22rem] text-muted">
+            {t("home.tagline")}
+          </p>
+        </div>
 
-  <section id="projetos" class="py-16" aria-labelledby="projetos-titulo">
-    <div class="measure">
-      <h2 id="projetos-titulo" class="text-2xl">{t("projects.heading")}</h2>
-      <p class="mt-2 text-muted">{t("projects.intro")}</p>
-    </div>
-    <ul class="mt-10 border-t border-line">
-      {projects.map((project) => (
-        <li class="border-b border-line">
+        <nav class="mt-16 hidden lg:block" aria-label={t("nav.label")}>
+          <ul class="space-y-3" id="secoes">
+            {sections.map((s) => (
+              <li>
+                <a class="section-link" href={`#${s.id}`} data-section={s.id}>{s.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <li><a class="link" href={profile.resume[locale]} type="application/pdf">{t("resume.short")}</a></li>
+        <li><a class="link" href={profile.linkedin}>LinkedIn</a></li>
+        <li><a class="link" href={profile.github}>GitHub</a></li>
+        <li>
           <a
-            href={projectPath(locale, project.slug)}
-            class="group grid gap-x-10 gap-y-1 py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline"
+            class="link"
+            href={other === "pt" ? "/" : "/en"}
+            hreflang={localeMeta[other].htmlLang}
+            lang={localeMeta[other].htmlLang}
           >
-            <span class="min-w-0">
-              <span class="block text-xl font-semibold group-hover:text-accent" translate="no">
-                {project.data.title}
-              </span>
-              <span class="measure mt-1 block text-muted">{project.data.summary}</span>
-            </span>
-            <span class="text-ink tabular-nums sm:text-right">{project.data.outcome}</span>
+            {t("lang.switch")}
           </a>
         </li>
-      ))}
-    </ul>
-  </section>
-
-  <section id="experiencia" class="py-16" aria-labelledby="experiencia-titulo">
-    <h2 id="experiencia-titulo" class="text-2xl">{t("experience.heading")}</h2>
-    <ol class="mt-10 space-y-12">
-      {experience.map((job) => (
-        <li class="grid gap-x-10 gap-y-2 sm:grid-cols-[11rem_minmax(0,1fr)]">
-          <p class="text-sm text-muted tabular-nums sm:pt-1">
-            <time datetime={job.start}>{formatMonth(job.start)}</time>
-            {" – "}
-            {job.end ? <time datetime={job.end}>{formatMonth(job.end)}</time> : t("experience.present")}
-          </p>
-          <div class="measure">
-            <h3 class="text-lg">
-              {job.role[locale]}, <span translate="no">{job.company}</span>
-            </h3>
-            <p class="mt-1 text-muted">{job.context[locale]}</p>
-            <ul class="mt-4 list-disc space-y-2 pl-5 marker:text-line">
-              {job.highlights[locale].map((item) => <li>{item}</li>)}
-            </ul>
-          </div>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <section id="contato" class="py-16" aria-labelledby="contato-titulo">
-    <div class="measure">
-      <h2 id="contato-titulo" class="text-2xl">{t("contact.heading")}</h2>
-      <p class="mt-2 text-muted">{t("contact.text")}</p>
-      <p class="mt-6 text-[clamp(1.4rem,3.5vw,2.25rem)] font-semibold tracking-[-0.015em]">
-        <a class="link break-words" href={`mailto:${profile.email}`}>{profile.email}</a>
-      </p>
-      <ul class="mt-8 space-y-1 text-muted">
-        {locales.map((l) => (
-          <li>
-            <a
-              class="link"
-              href={profile.resume[l]}
-              type="application/pdf"
-              hreflang={localeMeta[l].htmlLang}
-              lang={localeMeta[l].htmlLang}
-            >
-              {t(l === "pt" ? "resume.pt" : "resume.en")}
-            </a>
-          </li>
-        ))}
       </ul>
+    </header>
+
+    <!-- Coluna da direita: o conteúdo. -->
+    <div class="pt-20 lg:pt-[clamp(3rem,12vh,6rem)]">
+      <section id="sobre" class="measure scroll-mt-16" aria-labelledby="sobre-titulo">
+        <h2 id="sobre-titulo" class="sr-only">{t("nav.about")}</h2>
+        <div class="space-y-4 text-muted">
+          {about.map((paragraph) => <p>{paragraph}</p>)}
+          <p>{t("home.location")} <span class="text-ink">{t("home.available")}</span></p>
+        </div>
+      </section>
+
+      <section id="experiencia" class="mt-28 scroll-mt-16" aria-labelledby="experiencia-titulo">
+        <h2 id="experiencia-titulo" class="text-xl">{t("experience.heading")}</h2>
+        <ol class="mt-8 space-y-12">
+          {experience.map((job) => (
+            <li class="grid gap-x-8 gap-y-2 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
+              <p class="text-sm text-muted tabular-nums sm:pt-1">
+                <time datetime={job.start}>{formatMonth(job.start)}</time>
+                {" – "}
+                {job.end ? <time datetime={job.end}>{formatMonth(job.end)}</time> : t("experience.present")}
+              </p>
+              <div class="min-w-0">
+                <h3 class="text-lg">
+                  {job.role[locale]}, <span translate="no">{job.company}</span>
+                </h3>
+                <p class="mt-1 text-muted">{job.context[locale]}</p>
+                <ul class="mt-4 list-disc space-y-2 pl-5 marker:text-line">
+                  {job.highlights[locale].map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="projetos" class="mt-28 scroll-mt-16" aria-labelledby="projetos-titulo">
+        <h2 id="projetos-titulo" class="text-xl">{t("projects.heading")}</h2>
+        <p class="mt-2 text-muted">{t("projects.intro")}</p>
+        <ul class="mt-8 border-t border-line">
+          {projects.map((project) => (
+            <li class="border-b border-line">
+              <a
+                href={projectPath(locale, project.slug)}
+                class="group grid gap-x-8 gap-y-1 py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline"
+              >
+                <span class="min-w-0">
+                  <span class="block text-lg font-semibold group-hover:text-accent" translate="no">
+                    {project.data.title}
+                  </span>
+                  <span class="mt-1 block text-muted">{project.data.summary}</span>
+                </span>
+                <span class="text-ink tabular-nums sm:text-right">{project.data.outcome}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="contato" class="mt-28 scroll-mt-16" aria-labelledby="contato-titulo">
+        <h2 id="contato-titulo" class="text-xl">{t("contact.heading")}</h2>
+        <p class="mt-2 text-muted">{t("contact.text")}</p>
+        <p class="mt-6 text-[clamp(1.3rem,3vw,1.9rem)] font-semibold tracking-[-0.015em]">
+          <a class="link break-words" href={`mailto:${profile.email}`}>{profile.email}</a>
+        </p>
+        <ul class="mt-8 space-y-1 text-muted">
+          {locales.map((l) => (
+            <li>
+              <a
+                class="link"
+                href={profile.resume[l]}
+                type="application/pdf"
+                hreflang={localeMeta[l].htmlLang}
+                lang={localeMeta[l].htmlLang}
+              >
+                {t(l === "pt" ? "resume.pt" : "resume.en")}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
-  </section>
+  </div>
 </Layout>
 
+<style>
+  /* Menu da coluna da esquerda: a seção visível fica em destaque. */
+  .section-link {
+    display: inline-block;
+    color: var(--muted);
+    text-decoration: none;
+    transition:
+      color 150ms ease-out,
+      transform 150ms ease-out;
+  }
+  .section-link:hover {
+    color: var(--ink);
+  }
+  .section-link[aria-current="true"] {
+    color: var(--ink);
+    font-weight: 600;
+    transform: translateX(0.5rem);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .section-link {
+      transition: color 150ms ease-out;
+    }
+    .section-link[aria-current="true"] {
+      transform: none;
+    }
+  }
+</style>
+
 <script>
-  // transitions.dev: Texts reveal. Mostra o bloco do hero uma vez, ao carregar.
+  // transitions.dev: Texts reveal. Mostra o bloco de apresentação uma vez, ao carregar.
   const block = document.querySelector<HTMLElement>(".t-stagger");
   if (block) {
     block.classList.remove("is-hiding");
     block.classList.remove("is-shown");
     void block.offsetHeight;
     block.classList.add("is-shown");
+  }
+
+  // Destaca no menu a seção que está no meio da tela.
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>("#secoes [data-section]").forEach((a) => {
+    links.set(a.dataset.section!, a);
+  });
+  const setCurrent = (id: string) => {
+    links.forEach((a, key) => {
+      if (key === id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  };
+  if (links.size) {
+    setCurrent("sobre");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setCurrent(entry.target.id);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    links.forEach((_, id) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
   }
 </script>

@@ -25,17 +25,22 @@ O tema segue `prefers-color-scheme`. Não há botão de tema.
 **Tipografia:** uma família só, Bricolage Grotesque (variável, 200–800), servida pelo Astro Fonts.
 - Corpo: 17px, `line-height` 1.6, peso 400.
 - Títulos: peso 600, `line-height` 1.1, `text-wrap: balance`.
-- Título do hero: `clamp(2.4rem, 6vw, 4.5rem)`, `tracking -0.025em`, no máximo 18ch por linha.
+- Nome na home: `clamp(2.5rem, 5vw, 3.4rem)`, `tracking -0.025em`. Abaixo dele, o cargo e uma frase curta sobre fidelidade ao design.
 - Números comparáveis (datas, resultados) usam `tabular-nums`.
 
-**Layout:** coluna única alinhada à esquerda, largura máxima de 68rem. Texto corrido usa `.measure` (38rem, cerca de 70 caracteres). O espaço vazio à direita é intencional.
+**Layout:** largura máxima de 68rem.
+- Home, a partir de 1024px: duas colunas. A da esquerda (nome, cargo, frase, menu das seções e links) fica fixa enquanto a da direita (Sobre, Experiência, Projetos, Contato) rola. A estrutura se inspira no portfólio da Brittany Chiang, mas cores, fonte, textos e detalhes são próprios; não copie o texto nem os detalhes visuais dela.
+- Abaixo de 1024px, as colunas se empilham.
+- Páginas de projeto: coluna única com cabeçalho no topo.
+- Texto corrido usa `.measure` (38rem, cerca de 70 caracteres).
+- A partir de 1320px aparecem as barras fixas dos cantos inferiores (`SideRails.astro`): GitHub e LinkedIn à esquerda, e-mail na vertical à direita.
 
 ## Princípios
 
-1. **O texto é o design.** O elemento memorável é o título grande do hero. Todo o resto fica quieto.
+1. **Quem ele é em uma olhada.** Nome, cargo e uma frase na coluna da esquerda, sempre à vista. Nada de título gritando: o posicionamento é amplo (front-end com fidelidade ao design), e pagamentos e SaaS aparecem como contexto no Sobre.
 2. **Prova em vez de adjetivo.** Números reais (0 → 70% de E2E, R$ 70 mil, 200 → 60 ms) no lugar de "apaixonado por tecnologia".
 3. **A lista de projetos é um extrato.** Nome e descrição à esquerda, resultado alinhado à direita, uma divisória fina entre as linhas. Nada de cards.
-4. **Uma animação só.** O hero entra uma vez com o "Texts reveal" do transitions.dev. A troca de página usa View Transitions nativas. As duas respeitam `prefers-reduced-motion`.
+4. **Uma animação só.** A apresentação da esquerda entra uma vez com o "Texts reveal" do transitions.dev; o menu só destaca a seção visível (cor, peso e um leve deslocamento). A troca de página usa View Transitions nativas. As duas respeitam `prefers-reduced-motion`.
 5. **Cada projeto tem a sua página**, com título, descrição e dados estruturados próprios. É isso que o Google indexa.
 
 ## O que não fazer
