@@ -5,7 +5,8 @@ import sitemap from "@astrojs/sitemap";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://viniciusbastos.dev",
+  // O domínio principal na Vercel é o www; viniciusbastos.dev redireciona para ele.
+  site: "https://www.viniciusbastos.dev",
   trailingSlash: "never",
 
   i18n: {
